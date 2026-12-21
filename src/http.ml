@@ -87,7 +87,7 @@ let request
          let res =
            if req##.status >= 200 && req##.status < 300
            then (
-             let%bind.Or_error content : resp Or_error.t =
+             let content_or_error : resp Or_error.t =
                let get_text_contents_or_error () =
                  Opt.case
                    req##.responseText
@@ -115,6 +115,7 @@ let request
                | Text -> get_text_contents_or_error ()
                | Default -> Or_error.map (get_text_contents_or_error ()) ~f:Js.to_string
              in
+             let%bind.Or_error content = content_or_error in
              let get_header s =
                Opt.case
                  (req##getResponseHeader (Js.bytestring s))
